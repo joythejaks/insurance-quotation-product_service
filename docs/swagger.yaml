@@ -1,0 +1,707 @@
+basePath: /api/v1
+definitions:
+  dto.CreateBenefitRequest:
+    properties:
+      code:
+        type: string
+      description:
+        type: string
+      name:
+        type: string
+    required:
+    - code
+    - name
+    type: object
+  dto.CreatePlanBenefitRequest:
+    properties:
+      benefit_id:
+        type: string
+      coverage_limit:
+        type: number
+      notes:
+        type: string
+      plan_id:
+        type: string
+    required:
+    - benefit_id
+    - plan_id
+    type: object
+  dto.CreatePlanRequest:
+    properties:
+      code:
+        type: string
+      coverage_end_date:
+        type: string
+      coverage_start_date:
+        type: string
+      currency_code:
+        type: string
+      description:
+        type: string
+      name:
+        type: string
+      premium_amount:
+        type: number
+      product_id:
+        type: string
+    required:
+    - code
+    - currency_code
+    - name
+    - premium_amount
+    - product_id
+    type: object
+  dto.CreateProductRequest:
+    properties:
+      code:
+        type: string
+      description:
+        type: string
+      name:
+        type: string
+    required:
+    - code
+    - name
+    type: object
+  dto.UpdateBenefitRequest:
+    properties:
+      description:
+        type: string
+      name:
+        type: string
+    type: object
+  dto.UpdatePlanBenefitRequest:
+    properties:
+      coverage_limit:
+        type: number
+      notes:
+        type: string
+    type: object
+  dto.UpdatePlanRequest:
+    properties:
+      coverage_end_date:
+        type: string
+      coverage_start_date:
+        type: string
+      description:
+        type: string
+      is_active:
+        type: boolean
+      name:
+        type: string
+      premium_amount:
+        type: number
+    type: object
+  dto.UpdateProductRequest:
+    properties:
+      description:
+        type: string
+      name:
+        type: string
+    type: object
+  model.Benefit:
+    properties:
+      code:
+        type: string
+      created_at:
+        type: string
+      description:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  model.Plan:
+    properties:
+      code:
+        type: string
+      coverage_end_date:
+        type: string
+      coverage_start_date:
+        type: string
+      created_at:
+        type: string
+      currency_code:
+        type: string
+      description:
+        type: string
+      id:
+        type: string
+      is_active:
+        type: boolean
+      name:
+        type: string
+      premium_amount:
+        type: number
+      product_id:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  model.PlanBenefit:
+    properties:
+      benefit:
+        $ref: '#/definitions/model.Benefit'
+      benefit_id:
+        type: string
+      coverage_limit:
+        type: number
+      created_at:
+        type: string
+      id:
+        type: string
+      notes:
+        type: string
+      plan:
+        allOf:
+        - $ref: '#/definitions/model.Plan'
+        description: Relationships
+      plan_id:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  model.Product:
+    properties:
+      code:
+        type: string
+      created_at:
+        type: string
+      description:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  utils.APIResponse:
+    properties:
+      data: {}
+      errors: {}
+      message:
+        type: string
+      status:
+        type: string
+    type: object
+host: localhost:8082
+info:
+  contact: {}
+  description: API documentation for managing insurance products and quotations.
+  title: Insurance Quotation Product Service API
+  version: "1.0"
+paths:
+  /benefits:
+    get:
+      parameters:
+      - description: Page number
+        in: query
+        name: page
+        type: integer
+      - description: Items per page
+        in: query
+        name: limit
+        type: integer
+      - description: Search by name or code
+        in: query
+        name: search
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/utils.APIResponse'
+            - properties:
+                data:
+                  additionalProperties: true
+                  type: object
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Get all benefits
+      tags:
+      - Benefits
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Benefit data
+        in: body
+        name: benefit
+        required: true
+        schema:
+          $ref: '#/definitions/dto.CreateBenefitRequest'
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/utils.APIResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/model.Benefit'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Create a new benefit
+      tags:
+      - Benefits
+  /benefits/{id}:
+    delete:
+      parameters:
+      - description: Benefit ID
+        in: path
+        name: id
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/utils.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: Delete a benefit
+      tags:
+      - Benefits
+    get:
+      parameters:
+      - description: Benefit ID
+        in: path
+        name: id
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/utils.APIResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/model.Benefit'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Get a single benefit
+      tags:
+      - Benefits
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Benefit ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Update data
+        in: body
+        name: benefit
+        required: true
+        schema:
+          $ref: '#/definitions/dto.UpdateBenefitRequest'
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/utils.APIResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/model.Benefit'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Update a benefit
+      tags:
+      - Benefits
+  /plan-benefits:
+    get:
+      parameters:
+      - description: Page number
+        in: query
+        name: page
+        type: integer
+      - description: Items per page
+        in: query
+        name: limit
+        type: integer
+      - description: Search by notes
+        in: query
+        name: search
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/utils.APIResponse'
+            - properties:
+                data:
+                  additionalProperties: true
+                  type: object
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Get all plan benefits
+      tags:
+      - PlanBenefits
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Plan benefit data
+        in: body
+        name: plan_benefit
+        required: true
+        schema:
+          $ref: '#/definitions/dto.CreatePlanBenefitRequest'
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/utils.APIResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/model.PlanBenefit'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Create a new plan benefit
+      tags:
+      - PlanBenefits
+  /plan-benefits/{id}:
+    delete:
+      parameters:
+      - description: Plan Benefit ID
+        in: path
+        name: id
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/utils.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: Delete a plan benefit
+      tags:
+      - PlanBenefits
+    get:
+      parameters:
+      - description: Plan Benefit ID
+        in: path
+        name: id
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/utils.APIResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/model.PlanBenefit'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Get a single plan benefit
+      tags:
+      - PlanBenefits
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Plan Benefit ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Update data
+        in: body
+        name: plan_benefit
+        required: true
+        schema:
+          $ref: '#/definitions/dto.UpdatePlanBenefitRequest'
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/utils.APIResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/model.PlanBenefit'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Update a plan benefit
+      tags:
+      - PlanBenefits
+  /plans:
+    get:
+      parameters:
+      - description: Page number
+        in: query
+        name: page
+        type: integer
+      - description: Items per page
+        in: query
+        name: limit
+        type: integer
+      - description: Search by name or code
+        in: query
+        name: search
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/utils.APIResponse'
+            - properties:
+                data:
+                  additionalProperties: true
+                  type: object
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Get all plans
+      tags:
+      - Plans
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Plan data
+        in: body
+        name: plan
+        required: true
+        schema:
+          $ref: '#/definitions/dto.CreatePlanRequest'
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/utils.APIResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/model.Plan'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Create a new plan
+      tags:
+      - Plans
+  /plans/{id}:
+    delete:
+      parameters:
+      - description: Plan ID
+        in: path
+        name: id
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/utils.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: Delete a plan
+      tags:
+      - Plans
+    get:
+      parameters:
+      - description: Plan ID
+        in: path
+        name: id
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/utils.APIResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/model.Plan'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Get a single plan
+      tags:
+      - Plans
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Plan ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Update data
+        in: body
+        name: plan
+        required: true
+        schema:
+          $ref: '#/definitions/dto.UpdatePlanRequest'
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/utils.APIResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/model.Plan'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Update a plan
+      tags:
+      - Plans
+  /products:
+    get:
+      parameters:
+      - description: Page number
+        in: query
+        name: page
+        type: integer
+      - description: Items per page
+        in: query
+        name: limit
+        type: integer
+      - description: Search by name or code
+        in: query
+        name: search
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/utils.APIResponse'
+            - properties:
+                data:
+                  additionalProperties: true
+                  type: object
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Get all products
+      tags:
+      - Products
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Product data
+        in: body
+        name: product
+        required: true
+        schema:
+          $ref: '#/definitions/dto.CreateProductRequest'
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/utils.APIResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/model.Product'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Create a new product
+      tags:
+      - Products
+  /products/{id}:
+    delete:
+      parameters:
+      - description: Product ID
+        in: path
+        name: id
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/utils.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: Delete a product
+      tags:
+      - Products
+    get:
+      parameters:
+      - description: Product ID
+        in: path
+        name: id
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/utils.APIResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/model.Product'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Get a single product
+      tags:
+      - Products
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Product ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Update data
+        in: body
+        name: product
+        required: true
+        schema:
+          $ref: '#/definitions/dto.UpdateProductRequest'
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/utils.APIResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/model.Product'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Update a product
+      tags:
+      - Products
+securityDefinitions:
+  BearerAuth:
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"
