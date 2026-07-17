@@ -29,7 +29,7 @@ func SetupPlanBenefitRoutes(r *gin.Engine, planBenefitHandler *handler.PlanBenef
 			planBenefits.DELETE("/:id",
 				middleware.AuthMiddleware(secret),
 				middleware.RoleMiddleware("ADMIN"),
-				middleware.PermissionMiddleware("manage_plans"),
+				middleware.PermissionMiddleware("manage_products"),
 				planBenefitHandler.DeletePlanBenefit,
 			)
 		}
